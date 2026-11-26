@@ -84,6 +84,22 @@ deep_merge(vim, {
 	},
 })
 
+if vim.fn.has("wsl") == 1 then
+	local win32yank = "/mnt/c/Users/julie/scoop/apps/win32yank/current/win32yank.exe"
+	vim.g.clipboard = {
+		name = "win32yank",
+		copy = {
+			["+"] = { win32yank, "-i", "--crlf" },
+			["*"] = { win32yank, "-i", "--crlf" },
+		},
+		paste = {
+			["+"] = { win32yank, "-o", "--lf" },
+			["*"] = { win32yank, "-o", "--lf" },
+		},
+		cache_enabled = 1,
+	}
+end
+
 vim.api.nvim_create_autocmd("FileType", {
 	pattern = "markdown",
 	callback = function()

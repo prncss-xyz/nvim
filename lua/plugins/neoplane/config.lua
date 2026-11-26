@@ -164,14 +164,14 @@ return {
 		{
 			name = "fork",
 			source = "task.md",
-			target = "merge.txt",
+			target = "merged.txt",
 			fork = "fork",
 			command = { tag = "open" },
 		},
 		{
 			name = "do",
 			source = "task.md",
-			target = "merge.txt",
+			target = "merged.txt",
 			command = {
 				tag = "agent",
 				title = "{step}",
@@ -181,7 +181,7 @@ return {
 		{
 			name = "do-fork",
 			source = "task.md",
-			target = "merge.txt",
+			target = "merged.txt",
 			fork = "fork",
 			command = {
 				tag = "agent",
@@ -192,7 +192,7 @@ return {
 		{
 			name = "plan",
 			source = "task.md",
-			target = { "plan.md", "merge.txt" },
+			target = { "plan.md", "merged.txt" },
 			variants = agent_variants,
 			command = {
 				tag = "agent",
@@ -217,7 +217,7 @@ return {
 		{
 			name = "api-contract",
 			source = { "task.md", "plan.md" },
-			target = { "api-contract.md", "walkthrough.md", "merge.txt" },
+			target = { "api-contract.md", "walkthrough.md", "merged.txt" },
 			fork = "fork",
 			variants = agent_variants,
 			command = {
@@ -231,7 +231,7 @@ return {
 		{
 			name = "implementation",
 			source = { "task.md", "plan.md" },
-			target = { "implementation.md", "merge.txt" },
+			target = { "implementation.md", "merged.txt" },
 			fork = "fork",
 			status = "ready",
 			variants = agent_variants,
@@ -245,7 +245,7 @@ return {
 		},
 		{
 			name = "info",
-			target = "merge.txt",
+			target = "merged.txt",
 			on_success = function(vars)
 				local branch = assert(
 					require("neoplane.terms.artifacts.paths").current_branch(vars.cwd),
@@ -260,7 +260,7 @@ return {
 		},
 		{
 			name = "diff",
-			target = "merge.txt",
+			target = "merged.txt",
 			fork = "fork",
 			on_success = function(vars)
 				local path = require("neoplane.helpers.project_file").get_diff_file(vars.cwd, vars.source_branch)
@@ -320,7 +320,7 @@ return {
 				local identity = require("neoplane.terms.artifacts.paths").source(source)
 				local prefix = vim.fs.basename(source):sub(1, -#identity.source - 1)
 				local task = vim.fs.joinpath(identity.folder, prefix .. "task.md")
-				local merge = vim.fs.joinpath(identity.folder, prefix .. "merge.txt")
+				local merge = vim.fs.joinpath(identity.folder, prefix .. "merged.txt")
 				assert(vim.fn.writefile({ commit }, merge, "b") == 0, "Could not write merge artifact")
 				local yaml = require("neoplane.yaml")
 				local frontmatter = yaml.read_file(task)
@@ -371,7 +371,7 @@ Output ONLY the branch name, nothing else.
 			{ name = "blocked", modes = { "focus" } },
 			{ name = "active", modes = { "focus" } },
 			{ name = "review", files = { "implementation.md" }, modes = { "focus" } },
-			{ name = "done", files = { "merge.txt" } },
+			{ name = "done", files = { "merged.txt" } },
 			{ name = "aborted", files = { "cancellation.md" } },
 		},
 	},
