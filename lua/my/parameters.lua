@@ -32,7 +32,7 @@ M.dirs = {
 M.ai_config = {
 	completion = personal("copilot", "none"), -- "cursortab" | "minuet" | "copilot" | "windsurf" | "stride" | "none"
 	duet = "qwen", -- "qwen" | "mercury"
-	chat = personal("toggleterm", "sidekick"), -- 'sidekick' |  'claude' | 'agentic' | 'toggleterm' | 'none'
+	chat = "sidekick", -- 'sidekick' |  'claude' | 'agentic' | 'none'
 	sidekick_chat = "claude",
 }
 

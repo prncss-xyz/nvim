@@ -12,7 +12,6 @@ return {
 		dev = true,
 		lazy = false,
 		dependencies = {
-			"akinsho/toggleterm.nvim",
 			unpack(vim.uv.os_gethostname() == "crotte" and { "https://github.com/gvvaughan/lyaml" } or {}),
 		},
 		init = function()
