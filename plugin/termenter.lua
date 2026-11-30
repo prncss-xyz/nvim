@@ -1,4 +1,4 @@
-local group = vim.api.nvim_create_augroup("ToggleTermFocus", { clear = true })
+local group = vim.api.nvim_create_augroup("NeoplaneTermFocus", { clear = true })
 vim.api.nvim_create_autocmd({ "BufEnter", "WinEnter" }, {
 	group = group,
 	callback = function()

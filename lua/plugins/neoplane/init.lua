@@ -165,7 +165,7 @@ return {
 			{
 				"r" .. reverse("u"),
 				function()
-					require("my.ui_toggle").activate("toggleterm_tasks", function()
+					require("my.ui_toggle").activate("neoplane_tasks", function()
 						require("neoplane.task_panel").toggle()
 					end)
 				end,
@@ -174,7 +174,7 @@ return {
 			{
 				"r.",
 				function()
-					require("my.ui_toggle").activate("toggleterm_auto", function()
+					require("my.ui_toggle").activate("neoplane_auto", function()
 						require("neoplane.auto_panel").toggle()
 					end)
 				end,
@@ -183,7 +183,7 @@ return {
 			{
 				"ru",
 				function()
-					require("my.ui_toggle").activate("toggleterm", function()
+					require("my.ui_toggle").activate("neoplane", function()
 						require("neoplane.terms").toggle_panel({
 							cwd = require("neoplane.terms.get_query_fn").any,
 						})

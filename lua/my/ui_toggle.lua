@@ -22,20 +22,20 @@ local config = {
 		trouble = {
 			ft = { "trouble" },
 		},
-		toggleterm = {
-			ft = { "toggleterm-panel" },
+		neoplane = {
+			ft = { "neoplane-panel" },
 			raise = function()
 				require("neoplane.terms").raise_panel()
 			end,
 		},
-		toggleterm_tasks = {
-			ft = { "toggleterm-task-panel" },
+		neoplane_tasks = {
+			ft = { "neoplane-task-panel" },
 			raise = function()
 				require("neoplane.task_panel").toggle()
 			end,
 		},
-		toggleterm_auto = {
-			ft = { "toggleterm-auto-panel" },
+		neoplane_auto = {
+			ft = { "neoplane-auto-panel" },
 			raise = function()
 				require("neoplane.auto_panel").toggle()
 			end,
