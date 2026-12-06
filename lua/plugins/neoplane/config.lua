@@ -300,34 +300,14 @@ return {
 				end)
 			end,
 		},
-		{
-			name = "merge",
-			source = "mergeable.txt",
-			target = "merged.txt",
-			fork = "required",
-			command = {
-				confirm = true,
-				cmd = { "merge-from-current", "{source_branch}", "{message}" },
-				exit_policy = "keep",
-			},
-			on_success = function(vars, output)
-				vim.notify("Merge succeeded: " .. vars.source_branch, vim.log.levels.INFO, { title = "Step merge" })
-				local commit = assert(output.last_line(), "Merge command did not output a commit hash")
-				assert(commit:match("^%x+$"), "Merge command output is not a commit hash")
-				local source = vars.source:sub(2, -2):gsub("^~", function()
-					return vim.env.HOME
-				end)
-				local identity = require("neoplane.terms.artifacts.paths").source(source)
-				local prefix = vim.fs.basename(source):sub(1, -#identity.source - 1)
-				local task = vim.fs.joinpath(identity.folder, prefix .. "task.md")
-				local merge = vim.fs.joinpath(identity.folder, prefix .. "merged.txt")
-				assert(vim.fn.writefile({ commit }, merge, "b") == 0, "Could not write merge artifact")
-				local yaml = require("neoplane.yaml")
-				local frontmatter = yaml.read_file(task)
-				frontmatter.status = "done"
-				yaml.write_file(task, frontmatter)
-			end,
-		},
+	},
+	merge = {
+		cmd = { "merge-from-current", "{target_branch}", "{message}" },
+		max_parallel = 4,
+		poll_interval = 30000,
+		on_success = function(vars)
+			vim.notify("Merge succeeded: " .. vars.branch, vim.log.levels.INFO, { title = "Merge queue" })
+		end,
 	},
 	tasks = {
 		create_task_name = [==[

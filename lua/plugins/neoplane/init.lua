@@ -432,6 +432,35 @@ return {
 				desc = "ddgr",
 			},
 			{
+				"mu",
+				function()
+					local cwd = require("neoplane.terms.artifacts.cwd")
+					local checkout = cwd.context_dir() or vim.fs.root(0, ".git") or vim.uv.cwd()
+					local directory = cwd.for_checkout(checkout)
+					local path = vim.fs.joinpath(directory, "mergeable.txt")
+					if vim.uv.fs_stat(path) then
+						vim.notify(path .. " already exists", vim.log.levels.WARN)
+						return
+					end
+					vim.ui.select({ "Yes", "No" }, { prompt = "Mark current task as mergeable?" }, function(choice)
+						if choice ~= "Yes" then
+							return
+						end
+						vim.fn.mkdir(directory, "p")
+						assert(vim.fn.writefile({}, path) == 0, "Failed to write " .. path)
+						vim.notify("Created " .. path, vim.log.levels.INFO)
+					end)
+				end,
+				desc = "Mergeable task",
+			},
+			{
+				"mx",
+				function()
+					require("neoplane.helpers.prompt").create_artifact_file("cancellation.md")
+				end,
+				desc = "cancel current task",
+			},
+			{
 				"m" .. reverse("z"),
 				function()
 					require("neoplane.terms").put({ tag = "agent" }, "{next_diagnostic}", { new = true })
