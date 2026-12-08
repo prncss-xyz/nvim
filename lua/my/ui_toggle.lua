@@ -1,7 +1,15 @@
 local M = {}
 
+---@param source string
+---@return fun()
+function M.neotree(source)
+	return function()
+		require("neo-tree.command").execute({ source = source, reveal = false })
+	end
+end
+
 local config = {
-	default = "Neotree",
+	default = M.neotree("filesystem"),
 	keys = {
 		dapview = {
 			ft = { "dap-view", "dap-view-term" },
@@ -17,7 +25,7 @@ local config = {
 		},
 		neotree = {
 			ft = { "neo-tree" },
-			raise = "Neotree",
+			raise = M.neotree("filesystem"),
 		},
 		trouble = {
 			ft = { "trouble" },

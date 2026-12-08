@@ -232,7 +232,7 @@ return {
 			{
 				win .. theme.buffers,
 				function()
-					require("my.ui_toggle").activate("neotree", "Neotree buffers")
+					require("my.ui_toggle").activate("neotree", require("my.ui_toggle").neotree("buffers"))
 				end,
 				desc = "Neotree buffers",
 			},
@@ -246,7 +246,7 @@ return {
 			{
 				win .. theme.directory,
 				function()
-					require("my.ui_toggle").activate("neotree", "Neotree filesystem")
+					require("my.ui_toggle").activate("neotree", require("my.ui_toggle").neotree("filesystem"))
 				end,
 				desc = "Neotree files",
     },
