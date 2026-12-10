@@ -1,12 +1,70 @@
 local proxies = {}
 
-local function proxy_for(source_schema)
-	local proxy_dir = vim.fs.joinpath(vim.fn.stdpath("cache"), "neoterm", "varlock", vim.fn.sha256(source_schema))
+local function read(path)
+	local file = io.open(path, "rb")
+	if not file then
+		return ""
+	end
+	local content = file:read("*a")
+	file:close()
+	return content
+end
+
+local function write_atomically(path, lines)
+	local temporary = path .. "." .. vim.fn.getpid() .. ".tmp"
+	vim.fn.writefile(lines, temporary)
+	vim.uv.fs_chmod(temporary, 384)
+	assert(vim.uv.fs_rename(temporary, path), "Could not write Varlock proxy file: " .. path)
+end
+
+local function project_dir_for(cwd)
+	if cwd == nil then
+		return nil
+	end
+	local dir = vim.fs.abspath(cwd):gsub("/+$", "")
+	if vim.uv.fs_stat(dir .. "/.env.schema") then
+		return dir
+	end
+	return nil
+end
+
+local function proxy_for(source_schema, project_dir)
+	local key = project_dir and (source_schema .. "\0" .. project_dir) or source_schema
+	local proxy_dir = vim.fs.joinpath(vim.fn.stdpath("cache"), "neoterm", "varlock", vim.fn.sha256(key))
 	return {
 		source_schema = source_schema,
+		project_dir = project_dir,
 		proxy_dir = proxy_dir,
 		proxy_schema = vim.fs.joinpath(proxy_dir, vim.fs.basename(source_schema)),
+		fingerprint_file = vim.fs.joinpath(proxy_dir, "fingerprint"),
 	}
+end
+
+local function write_proxy_schema(proxy)
+	local schema = require("neoplane.proxy_schema")
+	if not proxy.project_dir then
+		schema.ensure(proxy.source_schema, proxy.proxy_schema)
+		return
+	end
+	local base = proxy.proxy_schema .. ".base"
+	schema.ensure(proxy.source_schema, base)
+	local lines = vim.fn.readfile(base)
+	local divider = vim.fn.index(lines, "# ---")
+	assert(divider >= 0, "Varlock schema has no header divider: " .. proxy.source_schema)
+	table.insert(lines, divider + 1, "# @import(" .. proxy.project_dir .. "/)")
+	if vim.fn.filereadable(proxy.proxy_schema) == 1 and vim.deep_equal(vim.fn.readfile(proxy.proxy_schema), lines) then
+		return
+	end
+	write_atomically(proxy.proxy_schema, lines)
+end
+
+local function fingerprint(proxy)
+	local parts = { read(proxy.proxy_schema) }
+	if proxy.project_dir then
+		table.insert(parts, read(proxy.project_dir .. "/.env.schema"))
+		table.insert(parts, read(proxy.project_dir .. "/.env.secrets"))
+	end
+	return vim.fn.sha256(table.concat(parts, "\0"))
 end
 
 local function session_alive(session)
@@ -17,7 +75,7 @@ local function session_alive(session)
 		and vim.uv.fs_stat(cert) ~= nil
 end
 
-local function find_proxy_session(proxy, callback)
+local function find_proxy_session(proxy, ignored_id, callback)
 	vim.system(
 		{ "varlock", "proxy", "status", "--format", "json" },
 		{ text = true },
@@ -26,7 +84,8 @@ local function find_proxy_session(proxy, callback)
 			if result.code == 0 and ok and type(sessions) == "table" then
 				for _, session in ipairs(sessions) do
 					if
-						session.cwd == proxy.proxy_dir
+						session.id ~= ignored_id
+						and session.cwd == proxy.proxy_dir
 						and vim.tbl_contains(session.entryPaths or {}, proxy.proxy_schema)
 					then
 						callback(session)
@@ -39,18 +98,23 @@ local function find_proxy_session(proxy, callback)
 	)
 end
 
-local function ensure_proxy(source_schema, callback)
-	local proxy = proxies[source_schema]
+local function ensure_proxy(source_schema, project_dir, callback)
+	local candidate = proxy_for(source_schema, project_dir)
+	local proxy = proxies[candidate.proxy_dir]
 	if not proxy then
-		proxy = proxy_for(source_schema)
-		proxies[source_schema] = proxy
+		proxy = candidate
+		proxies[proxy.proxy_dir] = proxy
 	end
 	if proxy.pending then
 		table.insert(proxy.pending, callback)
 		return
 	end
-	require("neoplane.proxy_schema").ensure(proxy.source_schema, proxy.proxy_schema)
-	if proxy.session and session_alive(proxy.session) then
+	vim.fn.mkdir(proxy.proxy_dir, "p", 448)
+	write_proxy_schema(proxy)
+	local current = fingerprint(proxy)
+	local stored = vim.trim(read(proxy.fingerprint_file))
+	local freshness = stored == "" and "missing" or stored == current and "current" or "stale"
+	if proxy.session and freshness == "current" and session_alive(proxy.session) then
 		callback(proxy.session)
 		return
 	end
@@ -64,6 +128,7 @@ local function ensure_proxy(source_schema, callback)
 			cb(session, err)
 		end
 	end
+	local stale_id
 	local function failed()
 		local output = table.concat(proxy.output or {}, "\n")
 		if output:find("GPG decryption failed", 1, true) then
@@ -85,12 +150,16 @@ local function ensure_proxy(source_schema, callback)
 			)
 		end
 	end
-	find_proxy_session(proxy, function(session)
-		if session then
-			finish(session)
-			return
+	local function confirm(session)
+		vim.fn.writefile({ current }, proxy.fingerprint_file)
+		finish(session)
+	end
+	local function start()
+		local running = proxy.job ~= nil and vim.fn.jobwait({ proxy.job }, 0)[1] == -1
+		if running and freshness == "stale" then
+			vim.fn.jobstop(proxy.job)
 		end
-		if not proxy.job or vim.fn.jobwait({ proxy.job }, 0)[1] ~= -1 then
+		if not running or freshness == "stale" then
 			proxy.output = {}
 			local function capture(_, lines)
 				vim.list_extend(proxy.output, lines)
@@ -107,9 +176,9 @@ local function ensure_proxy(source_schema, callback)
 		end
 		local deadline = vim.uv.hrtime() + 10000 * 1000000
 		local function poll()
-			find_proxy_session(proxy, function(found)
+			find_proxy_session(proxy, stale_id, function(found)
 				if found then
-					finish(found)
+					confirm(found)
 				elseif vim.uv.hrtime() >= deadline or vim.fn.jobwait({ proxy.job }, 0)[1] ~= -1 then
 					failed()
 				else
@@ -118,6 +187,26 @@ local function ensure_proxy(source_schema, callback)
 			end)
 		end
 		poll()
+	end
+	find_proxy_session(proxy, nil, function(session)
+		if session and freshness ~= "stale" then
+			confirm(session)
+		elseif session then
+			stale_id = session.id
+			vim.system(
+				{ "varlock", "proxy", "stop", "--session", session.id },
+				{},
+				vim.schedule_wrap(function(result)
+					if result.code ~= 0 then
+						finish(nil, "Failed to stop the stale varlock proxy for " .. source_schema)
+					else
+						start()
+					end
+				end)
+			)
+		else
+			start()
+		end
 	end)
 end
 
@@ -165,7 +254,7 @@ return function(opts, callback)
 	end
 	assert(type(opts.varlock) == "string" and opts.varlock ~= "", "varlock must be a schema path")
 	assert(type(callback) == "function", "Varlock middleware requires a continuation")
-	ensure_proxy(vim.fs.abspath(opts.varlock), function(session, err)
+	ensure_proxy(vim.fs.abspath(opts.varlock), project_dir_for(opts.cwd), function(session, err)
 		if err then
 			callback(nil, err)
 			return
