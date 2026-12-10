@@ -216,11 +216,18 @@ return {
 					{
 						event = events.VIM_DIR_CHANGED,
 						handler = function()
-							local state = manager.get_state("git_status")
-							local cwd = manager.get_cwd(state)
-							if state.path and state.path ~= cwd then
-								state.path = cwd
-								require("neo-tree.sources.git_status").refresh()
+							local renderer = require("neo-tree.ui.renderer")
+							for _, source in ipairs({ "filesystem", "git_status" }) do
+								local state = manager.get_state(source)
+								local cwd = manager.get_cwd(state)
+								if state.path and state.path ~= cwd then
+									state.path = cwd
+									if renderer.window_exists(state) then
+										manager.navigate(state, cwd)
+									else
+										state.dirty = true
+									end
+								end
 							end
 						end,
 					},

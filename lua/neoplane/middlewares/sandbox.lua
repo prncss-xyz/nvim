@@ -8,6 +8,10 @@ local writable_dirs = {
 	vim.env.UV_TOOL_DIR or vim.fs.joinpath(vim.env.XDG_DATA_HOME or "~/.local/share", "uv/tools"),
 }
 
+local hidden_dirs = {
+	vim.env.PASSWORD_STORE_DIR or "~/.password-store",
+}
+
 if vim.env.BUN_INSTALL_CACHE_DIR then
 	table.insert(writable_dirs, vim.env.BUN_INSTALL_CACHE_DIR)
 end
@@ -58,6 +62,12 @@ local builders = {
 			"--tmpfs",
 			"/tmp",
 		}
+		for _, path in ipairs(hidden_dirs) do
+			path = vim.fs.abspath(path)
+			if vim.fn.isdirectory(path) == 1 then
+				vim.list_extend(cmd, { "--tmpfs", path })
+			end
+		end
 		vim.list_extend(cmd, {
 			"--bind",
 			artifacts,

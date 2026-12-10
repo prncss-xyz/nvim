@@ -92,7 +92,7 @@ return {
 	min_runtime = 10000,
 	max_parallel_flows = 4,
 	open_files_do_not_replace_types = do_not_replace_types,
-	detect_urls = false,
+	detect_urls = true,
 	browser = vim.ui.open,
 	-- browser = require("my.browser").visit,
 	create = require("my.create").create,
@@ -391,14 +391,18 @@ Output ONLY the branch name, nothing else.
 	},
 	default_command = agents[1].name,
 	commands = {
-		yazi = { cmd = "yazi" },
+		yazi = {
+			cmd = "yazi",
+			exit_policy = "keep_on_error",
+		},
 		ddgr = {
 			cmd = "ddgr",
 			cwd = vim.env.HOME,
+			exit_policy = "keep_on_error",
 		},
 		portless = {
 			cmd = "portless",
-			exit_policy = "keep",
+			exit_policy = "keep_on_error",
 		},
 		["run current"] = function()
 			return { cwd = vim.fn.expand("%:p:h") }
@@ -406,42 +410,25 @@ Output ONLY the branch name, nothing else.
 		shell = {},
 		["home shell"] = {
 			cwd = vim.env.HOME,
+			exit_policy = "keep_on_error",
 		},
-		diff = {
-			cmd = require("my.diff").get_cmd(),
-			exit_policy = "keep",
-		},
+		diff = { cmd = require("my.diff").get_cmd() },
 		repl = require("my.repl").get_REPL,
-		gac = {
-			cmd = "gac",
-			exit_policy = "keep",
-		},
-		["gac --retry"] = {
-			cmd = "gac --retry",
-			exit_policy = "keep",
-		},
-		gacp = {
-			cmd = "gacp",
-			exit_policy = "keep",
-		},
-		["gacp --retry"] = {
-			cmd = "gac; --retry",
-			exit_policy = "keep",
-		},
-		["git push"] = { cmd = "git push", exit_policy = "keep" },
-		["git pull"] = { cmd = "git pull", exit_policy = "keep" },
-		["git rebase master"] = { cmd = "git rebase master", exit_policy = "keep" },
+		gac = { cmd = "gac" },
+		["gac --retry"] = { cmd = "gac --retry" },
+		gacp = { cmd = "gacp" },
+		["gacp --retry"] = { cmd = "gac; --retry" },
+		["git push"] = { cmd = "git push" },
+		["git pull"] = { cmd = "git pull" },
+		["git rebase master"] = { cmd = "git rebase master" },
 		["commit ongoing work"] = {
 			cmd = 'git add --all; git commit -m "changes from $(uname -n) on $(date)" --no-verify',
-			exit_policy = "keep",
 		},
 		["commit ongoing work and push"] = {
 			cmd = 'git add --all; git commit -m "changes from $(uname -n) on $(date)" --no-verify; git push',
-			exit_policy = "keep",
 		},
 		["git-sync-all"] = personal({
 			cmd = "git-sync-all",
-			exit_policy = "keep",
 		}),
 	},
 }
