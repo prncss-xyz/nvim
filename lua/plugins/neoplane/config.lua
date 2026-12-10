@@ -407,7 +407,9 @@ Output ONLY the branch name, nothing else.
 		["run current"] = function()
 			return { cwd = vim.fn.expand("%:p:h") }
 		end,
-		shell = {},
+		shell = {
+			exit_policy = "keep_on_error",
+		},
 		["home shell"] = {
 			cwd = vim.env.HOME,
 			exit_policy = "keep_on_error",
