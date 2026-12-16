@@ -78,6 +78,7 @@ local function wrapped(source)
 		varlock = source,
 		cwd = "/tmp/project",
 		artifacts_dir = "/tmp/artifacts",
+		projects_dir = "/tmp/projects",
 		cmd = { "printf", "%s", "hello world" },
 	}
 	item = require("neoplane.middlewares.sandbox")(item)
@@ -147,6 +148,7 @@ T["bwrap sandbox binds linked worktree metadata"] = function()
 		agent = "codex",
 		cwd = worktree,
 		artifacts_dir = root,
+		projects_dir = root,
 		cmd = { "true" },
 	})
 	local common = main .. "/.git"
@@ -162,6 +164,32 @@ T["bwrap sandbox binds linked worktree metadata"] = function()
 	assert(has_bind(common))
 	assert(has_bind(worktree_git))
 	vim.fn.delete(root, "rf")
+end
+
+T["bwrap sandbox binds project-dependent writable dirs"] = function()
+	local projects = vim.fn.tempname()
+	local function binds(project)
+		local cwd = vim.fs.joinpath(projects, project, "main")
+		vim.fn.mkdir(cwd, "p")
+		local cmd = require("neoplane.middlewares.sandbox")({
+			sandbox = "bwrap",
+			cwd = cwd,
+			artifacts_dir = projects,
+			projects_dir = projects,
+			cmd = { "true" },
+		}).cmd
+		local function has_bind(path)
+			path = vim.fs.joinpath(projects, path)
+			for i = 1, #cmd - 2 do
+				if cmd[i] == "--bind" and cmd[i + 1] == path and cmd[i + 2] == path then return true end
+			end
+			return false
+		end
+		return { skills = has_bind("skills/main"), nvim = has_bind("nvim/main") }
+	end
+	assert.same({ skills = true, nvim = true }, binds("foo.nvim"))
+	assert.same({ skills = true, nvim = false }, binds("foo"))
+	vim.fn.delete(projects, "rf")
 end
 
 return T

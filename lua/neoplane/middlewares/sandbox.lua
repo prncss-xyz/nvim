@@ -42,10 +42,21 @@ local function git_metadata_dirs(cwd)
 	return dirs
 end
 
+local function project_dirs(cwd, projects)
+	local dirs = { vim.fs.joinpath(projects, "skills/main") }
+	local relative = vim.fs.relpath(projects, cwd)
+	local project = relative and vim.split(relative, "/")[1]
+	if project and vim.endswith(project, ".nvim") then
+		table.insert(dirs, vim.fs.joinpath(projects, "nvim/main"))
+	end
+	return dirs
+end
+
 local builders = {
 	bwrap = function(opts)
 		local cwd = vim.fs.abspath(opts.cwd)
 		local artifacts = vim.fs.abspath(opts.artifacts_dir or require("neoplane.config").dirs.artifacts)
+		local projects = vim.fs.abspath(opts.projects_dir or require("neoplane.config").dirs.projects)
 		local cmd = {
 			"bwrap",
 			"--die-with-parent",
@@ -73,7 +84,10 @@ local builders = {
 			artifacts,
 			artifacts,
 		})
-		for _, path in ipairs(vim.list_extend(vim.deepcopy(writable_dirs), opts.writable_dirs or {})) do
+		for _, path in ipairs(vim.list_extend(
+			vim.list_extend(vim.deepcopy(writable_dirs), project_dirs(cwd, projects)),
+			opts.writable_dirs or {}
+		)) do
 			path = vim.fs.abspath(path)
 			vim.fn.mkdir(path, "p")
 			vim.list_extend(cmd, { "--bind", path, path })

@@ -286,6 +286,7 @@ return {
 			name = "remove-worktree",
 			source = "cancellation.md",
 			fork = "required",
+			auto = {},
 			on_success = function(vars)
 				require("neoplane.helpers.confirm")("Force remove worktree " .. vars.cwd .. "?", function(confirmed)
 					if confirmed then
@@ -413,6 +414,11 @@ Output ONLY the branch name, nothing else.
 		["home shell"] = {
 			cwd = vim.env.HOME,
 			exit_policy = "keep_on_error",
+		},
+		["projects agent"] = {
+			agent = agents[1].name,
+			tag = "agent",
+			cwd = dirs.projects,
 		},
 		diff = { cmd = require("my.diff").get_cmd() },
 		repl = require("my.repl").get_REPL,
