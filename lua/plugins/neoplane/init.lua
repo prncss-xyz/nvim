@@ -432,18 +432,32 @@ return {
 				desc = "ddgr",
 			},
 			{
-				"mu",
-				function()
-					require("neoplane.helpers.prompt").mark_mergeable()
-				end,
-				desc = "Mergeable task",
-			},
-			{
-				"mx",
+				"mupu",
 				function()
 					require("neoplane.helpers.prompt").create_artifact_file("cancellation.md")
 				end,
 				desc = "cancel current task",
+			},
+			{
+				"muu",
+				function()
+					require("neoplane.helpers.prompt").mark_mergeable()
+				end,
+				desc = "mergeable task",
+			},
+			{
+				"mupb",
+				function()
+					require("neoplane.prompts").run(require("neoplane.helpers.prompt").block_task(), "Block")
+				end,
+				desc = "block task",
+			},
+			{
+				"mub",
+				function()
+					require("neoplane.prompts").run(require("neoplane.helpers.prompt").unblock_task(), "Unblock")
+				end,
+				desc = "unblock task",
 			},
 			{
 				"m" .. reverse("z"),
