@@ -11,17 +11,18 @@ Save temporary working files, such as logs, scratchpads, and throwaway scripts, 
 ]],
 }
 
-local unsandboxed_agent_command = {
+local plain_agent_command = { env = env }
+
+local agent_command = {
 	varlock = "~/.config/varlock/env.agent.schema",
+	sandbox = "bwrap",
 	env = env,
 }
-
-local agent_command = vim.tbl_extend("force", unsandboxed_agent_command, { sandbox = "bwrap" })
 
 local agents = personal({
 	{
 		name = "claude",
-		command = unsandboxed_agent_command,
+		command = plain_agent_command,
 		alias = {
 			deep = { model = "opus", effort = "low" },
 			medium = { model = "sonnet", effort = "low" },
@@ -30,7 +31,7 @@ local agents = personal({
 	},
 	{
 		name = "codex",
-		command = unsandboxed_agent_command,
+		command = plain_agent_command,
 		alias = {
 			extra = { model = "gpt-6-astra", effort = "high" },
 			deep = { model = "gpt-6.1-sol", effort = "low" },
@@ -47,7 +48,7 @@ local agents = personal({
 			fast = { provider = "openai-codex", model = "gpt-6-luna", effort = "low" },
 		},
 	},
-	{ name = "agy", command = unsandboxed_agent_command },
+	{ name = "agy", command = plain_agent_command },
 	{
 		name = "fx",
 		command = agent_command,
@@ -161,7 +162,7 @@ return {
 		stashed = "$",
 		untracked = "?",
 	},
-	steps = {
+	commands = {
 		{
 			name = "fork",
 			source = "task.md",
@@ -230,19 +231,34 @@ return {
 			},
 		},
 		{
-			name = "implementation",
-			source = { "task.md", "plan.md" },
-			target = { "implementation.md", "merged.txt" },
+			name = "info",
+			target = "merged.txt",
+			on_success = function(vars)
+				local branch = assert(
+					require("neoplane.terms.artifacts.paths").current_branch(vars.cwd),
+					"Cannot determine destination branch"
+				)
+				vim.notify(
+					string.format("Source: %s\nDestination: %s\n\n%s", vars.source_branch, branch, vars.message or ""),
+					vim.log.levels.INFO,
+					{ title = "Step info" }
+				)
+			end,
+		},
+		{
+			name = "diff",
+			target = "merged.txt",
 			fork = "fork",
-			status = "ready",
-			variants = agent_variants,
-			command = {
-				tag = "agent",
-				agent = "{variant}",
-				title = "{name}",
-				skill = "{step}",
-				prompt = "@{source}",
-			},
+			on_success = function(vars)
+				local path = require("neoplane.helpers.project_file").get_diff_file(vars.cwd, vars.source_branch)
+				if not path then
+					vim.notify("No files in the diff to open", vim.log.levels.INFO, { title = "Step diff" })
+					return
+				end
+				if require("neoplane.helpers.file_windows").open(path) then
+					require("plugins.neotree.git_status").open(vars.source_branch, vars.cwd, "show")
+				end
+			end,
 		},
 		{
 			name = "rebase",
@@ -271,6 +287,23 @@ return {
 					end
 				end)
 			end,
+		},
+	},
+	steps = {
+		{
+			name = "implementation",
+			source = { "task.md", "plan.md" },
+			target = { "implementation.md", "merged.txt" },
+			fork = "fork",
+			status = "ready",
+			variants = agent_variants,
+			command = {
+				tag = "agent",
+				agent = "{variant}",
+				title = "{name}",
+				skill = "{step}",
+				prompt = "@{source}",
+			},
 		},
 	},
 	merge = {
@@ -304,28 +337,29 @@ Output ONLY the branch name, nothing else.
 
 <task>{input}</task>
 ]==],
-		default_status = "ready",
-		default_mode = "focus",
+		default_status = "planify",
+		default_mode = "present",
 		blocking = {
 			status = "blocked",
 			unblock = { "done" },
 		},
 		forked = "active",
 		status = {
-			{ name = "maybe" },
-			{ name = "later 2" },
-			{ name = "later 1" },
-			{ name = "later 0" },
-			{ name = "planify", modes = { "focus" } },
-			{ name = "explore", modes = { "focus" } },
-			{ name = "inbox", modes = { "inbox" } },
-			{ name = "deferred", modes = { "inbox" } },
-			{ name = "ready", files = { "plan.md" }, modes = { "focus" } },
-			{ name = "blocked", modes = { "focus" } },
-			{ name = "active", modes = { "focus" } },
-			{ name = "review", files = { "implementation.md" }, modes = { "focus" } },
-			{ name = "done", files = { "merged.txt" } },
-			{ name = "aborted", files = { "cancellation.md" } },
+			{ name = "maybe", modes = { "future" } },
+			{ name = "later 2", modes = { "future" } },
+			{ name = "later 1", modes = { "future" } },
+			{ name = "later 0", modes = { "future" } },
+			{ name = "explore", modes = { "future" } },
+			{ name = "inbox", modes = { "future" } },
+			{ name = "deferred", modes = { "future" } },
+			{ name = "planify", modes = { "present" } },
+			{ name = "approve", files = { "plan.md" }, modes = { "present" } },
+			{ name = "ready", modes = { "present" } },
+			{ name = "blocked", modes = { "present" } },
+			{ name = "active", modes = { "present" } },
+			{ name = "review", files = { "implementation.md" }, modes = { "present" } },
+			{ name = "done", files = { "merged.txt" }, modes = { "past" } },
+			{ name = "aborted", files = { "cancellation.md" }, modes = { "past" } },
 		},
 	},
 	templates = {
