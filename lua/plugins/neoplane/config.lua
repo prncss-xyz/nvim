@@ -13,16 +13,19 @@ Save temporary working files, such as logs, scratchpads, and throwaway scripts, 
 
 local plain_agent_command = { env = env }
 
-local agent_command = {
-	varlock = "~/.config/varlock/env.agent.schema",
+local sandboxed_agent_command = {
 	sandbox = "bwrap",
 	env = env,
 }
 
+local agent_command = vim.tbl_extend("force", sandboxed_agent_command, {
+	varlock = "~/.config/varlock/env.agent.schema",
+})
+
 local agents = personal({
 	{
 		name = "claude",
-		command = plain_agent_command,
+		command = sandboxed_agent_command,
 		alias = {
 			deep = { model = "opus", effort = "low" },
 			medium = { model = "sonnet", effort = "low" },
@@ -31,7 +34,7 @@ local agents = personal({
 	},
 	{
 		name = "codex",
-		command = plain_agent_command,
+		command = sandboxed_agent_command,
 		alias = {
 			extra = { model = "gpt-6-astra", effort = "high" },
 			deep = { model = "gpt-6.1-sol", effort = "low" },
@@ -162,7 +165,7 @@ return {
 		stashed = "$",
 		untracked = "?",
 	},
-	commands = {
+	task_commands = {
 		{
 			name = "fork",
 			source = "task.md",
@@ -293,7 +296,7 @@ return {
 		{
 			name = "implementation",
 			source = { "task.md", "plan.md" },
-			target = { "implementation.md", "merged.txt" },
+			target = { "implementation.md", "merged.txt", "cancellation.md" },
 			fork = "fork",
 			status = "ready",
 			variants = agent_variants,
@@ -354,12 +357,13 @@ Output ONLY the branch name, nothing else.
 			{ name = "deferred", modes = { "future" } },
 			{ name = "planify", modes = { "present" } },
 			{ name = "approve", files = { "plan.md" }, modes = { "present" } },
+			{ name = "todo", modes = { "present" } },
 			{ name = "ready", modes = { "present" } },
-			{ name = "blocked", modes = { "present" } },
 			{ name = "active", modes = { "present" } },
+			{ name = "blocked", modes = { "present" } },
 			{ name = "review", files = { "implementation.md" }, modes = { "present" } },
 			{ name = "done", files = { "merged.txt" }, modes = { "past" } },
-			{ name = "aborted", files = { "cancellation.md" }, modes = { "past" } },
+			{ name = "cancelled", files = { "cancellation.md" }, modes = { "past" } },
 		},
 	},
 	templates = {
