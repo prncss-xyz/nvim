@@ -11,16 +11,17 @@ Save temporary working files, such as logs, scratchpads, and throwaway scripts, 
 ]],
 }
 
-local agent_command = {
-	sandbox = "bwrap",
+local unsandboxed_agent_command = {
 	varlock = "~/.config/varlock/env.agent.schema",
 	env = env,
 }
 
+local agent_command = vim.tbl_extend("force", unsandboxed_agent_command, { sandbox = "bwrap" })
+
 local agents = personal({
 	{
 		name = "claude",
-		command = agent_command,
+		command = unsandboxed_agent_command,
 		alias = {
 			deep = { model = "opus", effort = "low" },
 			medium = { model = "sonnet", effort = "low" },
@@ -29,7 +30,7 @@ local agents = personal({
 	},
 	{
 		name = "codex",
-		command = agent_command,
+		command = unsandboxed_agent_command,
 		alias = {
 			extra = { model = "gpt-6-astra", effort = "high" },
 			deep = { model = "gpt-6.1-sol", effort = "low" },
@@ -46,7 +47,7 @@ local agents = personal({
 			fast = { provider = "openai-codex", model = "gpt-6-luna", effort = "low" },
 		},
 	},
-	{ name = "agy", command = agent_command },
+	{ name = "agy", command = unsandboxed_agent_command },
 	{
 		name = "fx",
 		command = agent_command,
@@ -174,7 +175,7 @@ return {
 			target = "merged.txt",
 			command = {
 				tag = "agent",
-				title = "{step}",
+				title = "{name}",
 				prompt = "do this @{source}",
 			},
 		},
@@ -185,7 +186,7 @@ return {
 			fork = "fork",
 			command = {
 				tag = "agent",
-				title = "{step}",
+				title = "{name}",
 				prompt = "do this @{source}",
 			},
 		},
@@ -197,7 +198,7 @@ return {
 			command = {
 				tag = "agent",
 				agent = "{variant}",
-				title = "{step}",
+				title = "{name}",
 				skill = "plannify",
 				prompt = "@{source}",
 			},
@@ -209,8 +210,8 @@ return {
 			command = {
 				tag = "agent",
 				agent = "{variant}",
-				title = "{step}",
-				skill = "{name}",
+				title = "{name}",
+				skill = "{step}",
 				prompt = "@{source}",
 			},
 		},
@@ -223,8 +224,8 @@ return {
 			command = {
 				tag = "agent",
 				agent = "{variant}",
-				title = "{step}",
-				skill = "{name}",
+				title = "{name}",
+				skill = "{step}",
 				prompt = "@{source}",
 			},
 		},
@@ -238,8 +239,8 @@ return {
 			command = {
 				tag = "agent",
 				agent = "{variant}",
-				title = "{step}",
-				skill = "{name}",
+				title = "{name}",
+				skill = "{step}",
 				prompt = "@{source}",
 			},
 		},
@@ -345,6 +346,7 @@ Output ONLY the branch name, nothing else.
 			{ name = "later 2" },
 			{ name = "later 1" },
 			{ name = "later 0" },
+			{ name = "planify", modes = { "focus" } },
 			{ name = "explore", modes = { "focus" } },
 			{ name = "inbox", modes = { "inbox" } },
 			{ name = "deferred", modes = { "inbox" } },

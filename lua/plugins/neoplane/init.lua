@@ -251,9 +251,9 @@ return {
 			{
 				"o" .. reverse("z"),
 				function()
-					require("neoplane.terms.artifacts.commands").select_for_current_file(true)
+					require("neoplane.terms.artifacts.commands").resume_current_file()
 				end,
-				desc = "Pick With Worktree",
+				desc = "Resume Buffer Step",
 			},
 			{
 				"oz",
@@ -339,7 +339,6 @@ return {
 					require("neoplane.helpers.frontmatter").add_dependency()
 				end,
 				desc = "Add Dependency",
-				ft = "markdown",
 			},
 			{
 				"ms",
@@ -348,7 +347,6 @@ return {
 				end,
 				desc = "Update Status",
 				mode = "n",
-				ft = "markdown",
 			},
 			{
 				"m" .. reverse("d"),

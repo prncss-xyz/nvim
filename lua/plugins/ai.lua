@@ -166,4 +166,13 @@ return {
 		enabled = completion == "copilot" or chat == "copilotchat",
 		cond = not_vscode,
 	},
+	{
+		"ravitemer/mcphub.nvim",
+		opts = {
+			config = vim.fs.joinpath(vim.fn.stdpath("config"), "mcphub/servers.json"),
+		},
+		event = "VeryLazy",
+		cmd = { "MCPHub", "MCPHubClientConfig" },
+		cond = not_vscode,
+	},
 }

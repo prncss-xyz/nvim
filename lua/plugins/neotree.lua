@@ -166,8 +166,8 @@ return {
 						--[[ duplicate = file_cmd(khutulun.duplicate), ]]
 						create = file_cmd(khutulun.create),
 						--[[ rename = file_cmd(khutulun.rename), ]]
-						yank_absolute = file_cmd(khutulun.yank_absolute_filepath),
-						yank_filepath = file_cmd(khutulun.yank_relavite_filepath),
+						yank_absolute = file_cmd(khutulun.yank_absolute_path),
+						yank_filepath = file_cmd(khutulun.yank_relative_path),
 						yank_filename = file_cmd(khutulun.yank_filename),
 						system_open = file_cmd(function(path)
 							vim.api.nvim_command("silent !xdg-open " .. path)
