@@ -245,36 +245,6 @@ return {
 			},
 		},
 		{
-			name = "info",
-			target = "merged.txt",
-			on_success = function(vars)
-				local branch = assert(
-					require("neoplane.terms.artifacts.paths").current_branch(vars.cwd),
-					"Cannot determine destination branch"
-				)
-				vim.notify(
-					string.format("Source: %s\nDestination: %s\n\n%s", vars.source_branch, branch, vars.message or ""),
-					vim.log.levels.INFO,
-					{ title = "Step info" }
-				)
-			end,
-		},
-		{
-			name = "diff",
-			target = "merged.txt",
-			fork = "fork",
-			on_success = function(vars)
-				local path = require("neoplane.helpers.project_file").get_diff_file(vars.cwd, vars.source_branch)
-				if not path then
-					vim.notify("No files in the diff to open", vim.log.levels.INFO, { title = "Step diff" })
-					return
-				end
-				if require("neoplane.helpers.file_windows").open(path) then
-					require("plugins.neotree.git_status").open(vars.source_branch, vars.cwd, "show")
-				end
-			end,
-		},
-		{
 			name = "rebase",
 			fork = "required",
 			command = {
