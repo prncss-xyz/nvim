@@ -320,6 +320,13 @@ return {
 				mode = "x",
 			},
 			{
+				"mt",
+				function()
+					require("neoplane").select_agent()
+				end,
+				desc = "Select default agent",
+			},
+			{
 				"m" .. reverse("c"),
 				function()
 					require("neoplane.terms").put({ tag = "agent" }, "{position}", { new = true })
