@@ -346,7 +346,6 @@ return {
 					require("neoplane.helpers.frontmatter").update_status()
 				end,
 				desc = "Update Status",
-				mode = "n",
 			},
 			{
 				"m" .. reverse("d"),
