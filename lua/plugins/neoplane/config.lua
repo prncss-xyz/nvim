@@ -286,7 +286,14 @@ return {
 			fork = "required",
 			command = {
 				confirm = true,
-				cmd = { "merge-current", "{source_branch}" },
+				cmd = {
+					"rebase-current",
+					"--harness",
+					function()
+						return require("neoplane.agent_selection").default() == "claude" and "claude" or "codex"
+					end,
+					"{source_branch}",
+				},
 				exit_policy = "keep",
 			},
 		},
