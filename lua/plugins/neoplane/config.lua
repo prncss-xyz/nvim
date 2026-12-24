@@ -72,6 +72,16 @@ local agents = personal({
 			fast = { model = "haiku", effort = "low" },
 		},
 	},
+	{
+		name = "codex",
+		command = plain_agent_command,
+		alias = {
+			extra = { model = "gpt-6-astra", effort = "high" },
+			deep = { model = "gpt-6.1-sol", effort = "low" },
+			medium = { model = "gpt-6.1-terra", effort = "low" },
+			fast = { model = "gpt-6-luna", effort = "low" },
+		},
+	},
 })
 
 local agent_variants = vim.tbl_map(function(agent)
@@ -79,11 +89,13 @@ local agent_variants = vim.tbl_map(function(agent)
 end, agents)
 
 return {
-	llm_query = personal(
-		--"p --no-tools --no-extensions --no-skills --no-context-files --model opencode-go/deepseek-v4-flash:off -p",
-		"codex exec --model gpt-6-luna --sandbox read-only -",
-		"claude -p --model haiku --disable-slash-commands --tools="
-	),
+	queries = {
+		claude = "claude -p --model haiku --disable-slash-commands --no-session-persistence --tools=",
+		codex = "codex exec --model gpt-6-luna --sandbox read-only --skip-git-repo-check --ephemeral -",
+		pi = "pi -p --provider openai-codex --model gpt-6-luna --no-session --no-tools --no-extensions --no-skills --no-context-files",
+		fx = "fx ask --no-save --model gpt-6-luna",
+		agy = "agy --model gemini-helium-low --mode plan --sandbox --disable-slash-commands -p {prompt}",
+	},
 	agents = agents,
 	rooter_patterns = { ".git", ".hg", ".svn" },
 	on_zone = function(zone)
@@ -304,7 +316,7 @@ return {
 			source = { "task.md", "plan.md" },
 			target = { "implementation.md", "merged.txt", "cancellation.md" },
 			fork = "fork",
-			status = "ready",
+			status = { "ready", "active" },
 			variants = agent_variants,
 			command = {
 				tag = "agent",
@@ -366,8 +378,10 @@ Output ONLY the branch name, nothing else.
 			{ name = "todo", modes = { "present" } },
 			{ name = "ready", modes = { "present" } },
 			{ name = "active", modes = { "present" } },
-			{ name = "blocked", modes = { "present" } },
+			{ name = "hold:quota", modes = { "present" } },
+			{ name = "hold:priority", modes = { "present" } },
 			{ name = "review", files = { "implementation.md" }, modes = { "present" } },
+			{ name = "blocked", modes = { "present" } },
 			{ name = "done", files = { "merged.txt" }, modes = { "past" } },
 			{ name = "cancelled", files = { "cancellation.md" }, modes = { "past" } },
 		},

@@ -496,7 +496,7 @@ return {
 				function()
 					require("neoplane.terms.artifacts.auto").auto_trigger_next()
 				end,
-				desc = "Toggle auto trigger next",
+				desc = "Select auto mode",
 			},
 			{
 				"m.",
