@@ -36,4 +36,30 @@ T["the built-in merge queue retains the configured limits and callback"] = funct
 	assert.same(vim.NIL, child.lua_get("config.merge.cmd"))
 end
 
+T["every agent command identifies its agent"] = function()
+	for _, personal in ipairs({ true, false }) do
+		child.lua(
+			[[
+				local personal = ...
+				package.loaded["my.conds"] = {
+					personal = function(yes, no)
+						if personal then
+							return yes
+						end
+						return no
+					end,
+				}
+				package.loaded["plugins.neoplane.config"] = nil
+				agents = require("plugins.neoplane.config").agents
+			]],
+			{ personal }
+		)
+		local agents = child.lua_get("agents")
+		assert(#agents > 0)
+		for _, agent in ipairs(agents) do
+			assert.same(agent.name, agent.command.env.AI_AGENT)
+		end
+	end
+end
+
 return T

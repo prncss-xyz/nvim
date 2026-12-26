@@ -18,8 +18,21 @@ local sandboxed_agent_command = {
 	env = env,
 }
 
-local agent_command = vim.tbl_extend("force", sandboxed_agent_command, {
-	varlock = "~/.config/varlock/env.agent.schema",
+local keyed_agent_command = vim.tbl_extend("force", sandboxed_agent_command, {
+	env = vim.tbl_extend("force", env, {
+		EXA_API_KEY = "{pass:exa.ai/juliette.lamarche.xyz@gmail.com}",
+		TAVILY_API_KEY = "{pass:tavily.com/juliette.lamarche.xyz@gmail.com/keys/nvim}",
+		GROQ_API_KEY = "{pass:groq.com/juliette.lamarche.xyz@gmail.com/keys/nvim}",
+		CEREBRAS_API_KEY = "{pass:cerebras.ai/key/prncss-xyz}",
+		CODESTRAL_API_KEY = "{pass:mistral.ai/juliette.lamarche.xyz@gmail.com/keys/codestral}",
+		MISTRAL_API_KEY = "{pass:mistral.ai/juliette.lamarche.xyz@gmail.com/keys/nvim}",
+		OPENROUTER_API_KEY = "{pass:openrouter.ai/keys/prncss-xyz}",
+		NVIDIA_API_KEY = "{pass:nvidia.com/juliette.lamarche.xyz@gmail.com/keys/prncss-xyz}",
+		GEMINI_API_KEY = "{pass:google.com/juliette.lamarche.xyz@gmail.com/keys/nvim}",
+		INCEPTION_API_KEY = "{pass:inceptionlabs.ai/prncss-xyz/key}",
+		OLLAMA_API_KEY = "{pass:ollama.com/keys/prncss-xyz}",
+		HF_TOKEN = "{pass:huggingface.co/juliette.lamarche.xyz@gmail.com/nvim}",
+	}),
 })
 
 local agents = personal({
@@ -44,7 +57,7 @@ local agents = personal({
 	},
 	{
 		name = "pi",
-		command = agent_command,
+		command = keyed_agent_command,
 		alias = {
 			deep = { provider = "openai-codex", model = "gpt-6.1-sol", effort = "low" },
 			medium = { provider = "openai-codex", model = "gpt-6.1-terra", effort = "low" },
@@ -54,7 +67,7 @@ local agents = personal({
 	{ name = "agy", command = plain_agent_command },
 	{
 		name = "fx",
-		command = agent_command,
+		command = keyed_agent_command,
 		alias = {
 			deep = { provider = "openai-codex", model = "gpt-6.1-sol", effort = "low" },
 			medium = { provider = "openai-codex", model = "gpt-6.1-terra", effort = "low" },
@@ -83,6 +96,12 @@ local agents = personal({
 		},
 	},
 })
+
+for _, agent in ipairs(agents) do
+	agent.command = vim.tbl_extend("force", agent.command, {
+		env = vim.tbl_extend("force", agent.command.env, { AI_AGENT = agent.name }),
+	})
+end
 
 local agent_variants = vim.tbl_map(function(agent)
 	return agent.name
@@ -419,8 +438,8 @@ Output ONLY the branch name, nothing else.
 	end,
 	middlewares = {
 		"agents",
+		"pass",
 		"sandbox",
-		"varlock",
 	},
 	default_command = agents[1].name,
 	commands = {
