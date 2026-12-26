@@ -8,40 +8,32 @@ local T = MiniTest.new_set({
 				package.loaded["neoplane.helpers.prompt"] = { sender = function() end }
 				package.loaded["my.diff"] = { get_cmd = function() end }
 				package.loaded["my.repl"] = {}
-				package.loaded["neoplane.agent_selection"] = { default = function() return selected end }
-				cmd = vim.iter(require("plugins.neoplane.config").task_commands):find(function(step)
+				config = require("plugins.neoplane.config")
+				rebase = vim.iter(config.task_commands):find(function(step)
 					return step.name == "rebase"
-				end).command.cmd
-				function resolved_cmd()
-					return vim.tbl_map(function(part)
-						if type(part) == "function" then
-							return part({})
-						end
-						return part
-					end, cmd)
-				end
+				end)
 			]])
 		end,
 		post_once = child.stop,
 	},
 })
 
-local function cmd_for(agent)
-	child.lua("selected = ...", { agent })
-	return child.lua_get("resolved_cmd()")
+T["rebase uses the built-in task workflow after confirmation"] = function()
+	assert.same("required", child.lua_get("rebase.fork"))
+	assert.same({
+		confirm = true,
+		tag = "rebase",
+		onto = "{source_branch}",
+		exit_policy = "keep",
+	}, child.lua_get("rebase.command"))
 end
 
-local function expected(harness)
-	return { "rebase-current", "--harness", harness, "{source_branch}" }
-end
-
-T["rebase passes the claude harness when claude is the default agent"] = function()
-	assert.same(expected("claude"), cmd_for("claude"))
-end
-
-T["rebase passes the codex harness for any other default agent"] = function()
-	assert.same(expected("codex"), cmd_for("codex"))
-	assert.same(expected("codex"), cmd_for("pi"))
+T["the built-in merge queue retains the configured limits and callback"] = function()
+	assert.same(
+		{ 4, 30000, "function" },
+		child.lua_get("{ config.merge.max_parallel, config.merge.poll_interval, type(config.merge.on_success) }")
+	)
+	assert.same(vim.NIL, child.lua_get("config.merge.cmd"))
 end
 
 return T

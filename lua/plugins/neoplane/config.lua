@@ -216,6 +216,7 @@ return {
 			name = "plan",
 			source = "task.md",
 			target = { "plan.md", "merged.txt" },
+			status = { "planify" },
 			variants = agent_variants,
 			command = {
 				tag = "agent",
@@ -245,7 +246,6 @@ return {
 			variants = agent_variants,
 			command = {
 				tag = "agent",
-				agent = "{variant}",
 				title = "{name}",
 				skill = "{step}",
 				prompt = "@{source}",
@@ -286,6 +286,7 @@ return {
 			fork = "required",
 			command = {
 				confirm = true,
+				tag = "rebase",
 				cmd = {
 					"rebase-current",
 					"--harness",
@@ -294,6 +295,7 @@ return {
 					end,
 					"{source_branch}",
 				},
+				onto = "{source_branch}",
 				exit_policy = "keep",
 			},
 		},
@@ -334,8 +336,8 @@ return {
 			},
 		},
 	},
+	cmd = { "merge-from-current", "{target_branch}", "{message}" },
 	merge = {
-		cmd = { "merge-from-current", "{target_branch}", "{message}" },
 		max_parallel = 4,
 		poll_interval = 30000,
 		on_success = function(vars)
@@ -388,8 +390,10 @@ Output ONLY the branch name, nothing else.
 			{ name = "hold:quota", modes = { "present" } },
 			{ name = "hold:priority", modes = { "present" } },
 			{ name = "review", files = { "implementation.md" }, modes = { "present" } },
+			{ name = "mergeable", files = { "mergeable.txt" }, modes = { "present" } },
 			{ name = "blocked", modes = { "present" } },
 			{ name = "done", files = { "merged.txt" }, modes = { "past" } },
+			{ name = "rejected", modes = { "past" } },
 			{ name = "cancelled", files = { "cancellation.md" }, modes = { "past" } },
 		},
 	},
