@@ -287,14 +287,6 @@ return {
 			command = {
 				confirm = true,
 				tag = "rebase",
-				cmd = {
-					"rebase-current",
-					"--harness",
-					function()
-						return require("neoplane.agent_selection").default() == "claude" and "claude" or "codex"
-					end,
-					"{source_branch}",
-				},
 				onto = "{source_branch}",
 				exit_policy = "keep",
 			},
@@ -325,7 +317,7 @@ return {
 			source = { "task.md", "plan.md" },
 			target = { "implementation.md", "merged.txt", "cancellation.md" },
 			fork = "fork",
-			status = { "ready", "active" },
+			status = { "ready" },
 			variants = agent_variants,
 			command = {
 				tag = "agent",
@@ -336,7 +328,6 @@ return {
 			},
 		},
 	},
-	cmd = { "merge-from-current", "{target_branch}", "{message}" },
 	merge = {
 		max_parallel = 4,
 		poll_interval = 30000,
