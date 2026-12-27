@@ -28,6 +28,26 @@ T["rebase uses the built-in task workflow after confirmation"] = function()
 	}, child.lua_get("rebase.command"))
 end
 
+T["cancellation uses safe cleanup for the checkout prepared by the step"] = function()
+	child.lua([[
+		local step = vim.iter(config.task_commands):find(function(command) return command.name == "remove-worktree" end)
+		assert(step.source == "cancellation.md" and step.fork == "required" and vim.deep_equal(step.auto, {}))
+		local notices, success = {}, nil
+		vim.notify = function(message) table.insert(notices, message) end
+		package.loaded["neoplane.helpers.confirm"] = function() error("Unexpected confirmation") end
+		package.loaded["neoplane.git"] = {
+			remove_clean_worktree = function(path, on_success)
+				assert(path == "/projects/project/task-branch", path)
+				success = on_success
+			end,
+		}
+		step.on_success({ cwd = "/projects/project/task-branch", source = '"/artifacts/project/cancellation.md"' })
+		assert(success and #notices == 0)
+		success("/real/projects/project/task-branch")
+		assert(vim.deep_equal(notices, { "Removed worktree: /real/projects/project/task-branch" }))
+	]])
+end
+
 T["the built-in merge queue retains the configured limits and callback"] = function()
 	assert.same(
 		{ 4, 30000, "function" },

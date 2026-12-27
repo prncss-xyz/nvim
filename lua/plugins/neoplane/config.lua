@@ -309,16 +309,8 @@ return {
 			fork = "required",
 			auto = {},
 			on_success = function(vars)
-				require("neoplane.helpers.confirm")("Force remove worktree " .. vars.cwd .. "?", function(confirmed)
-					if confirmed then
-						require("neoplane.git").remove_worktree(vars.cwd, function()
-							vim.notify(
-								"Removed worktree: " .. vars.cwd,
-								vim.log.levels.INFO,
-								{ title = "Step remove-worktree" }
-							)
-						end, true)
-					end
+				require("neoplane.git").remove_clean_worktree(vars.cwd, function(worktree_path)
+					vim.notify("Removed worktree: " .. worktree_path, vim.log.levels.INFO, { title = "Step remove-worktree" })
 				end)
 			end,
 		},
