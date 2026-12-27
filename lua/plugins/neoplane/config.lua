@@ -108,13 +108,6 @@ local agent_variants = vim.tbl_map(function(agent)
 end, agents)
 
 return {
-	queries = {
-		claude = "claude -p --model haiku --disable-slash-commands --no-session-persistence --tools=",
-		codex = "codex exec --model gpt-6-luna --sandbox read-only --skip-git-repo-check --ephemeral -",
-		pi = "pi -p --provider openai-codex --model gpt-6-luna --no-session --no-tools --no-extensions --no-skills --no-context-files",
-		fx = "fx ask --no-save --model gpt-6-luna",
-		agy = "agy --model gemini-helium-low --mode plan --sandbox --disable-slash-commands -p {prompt}",
-	},
 	agents = agents,
 	rooter_patterns = { ".git", ".hg", ".svn" },
 	on_zone = function(zone)
@@ -355,28 +348,7 @@ return {
 		end,
 	},
 	tasks = {
-		create_task_name = [==[
-Generate a concise task description which can be used as a commit message for the task. This
-can contain spaces.
-
-Rules:
-- Keep it short: 1-3 words, max 4 if necessary
-- Focus on the core task/feature, not implementation details
-- Non coding tasks should start with "todo "
-- Coding tasks should start with conventional commits prefixes
-
-Examples of good branch names:
-- "Schedule a meeting with Amanda" → todo meeting amanda
-- "Add dark mode toggle" → feat dark mode
-- "Fix the search results not showing" → fix search
-- "Refactor the authentication module" → refactor auth
-- "Add CSV export to reports" → feat export csv
-- "Shell completion is broken" → feat shell completion
-
-Output ONLY the branch name, nothing else.
-
-<task>{input}</task>
-]==],
+		create_task_skill = "create-task-from-input",
 		default_status = "planify",
 		default_mode = "present",
 		blocking = {
