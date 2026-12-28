@@ -310,7 +310,11 @@ return {
 			auto = {},
 			on_success = function(vars)
 				require("neoplane.git").remove_clean_worktree(vars.cwd, function(worktree_path)
-					vim.notify("Removed worktree: " .. worktree_path, vim.log.levels.INFO, { title = "Step remove-worktree" })
+					vim.notify(
+						"Removed worktree: " .. worktree_path,
+						vim.log.levels.INFO,
+						{ title = "Step remove-worktree" }
+					)
 				end)
 			end,
 		},
@@ -318,7 +322,7 @@ return {
 	steps = {
 		{
 			name = "implementation",
-			source = { "task.md", "plan.md" },
+			source = "plan.md",
 			target = { "implementation.md", "merged.txt", "cancellation.md" },
 			fork = "fork",
 			status = { "ready" },

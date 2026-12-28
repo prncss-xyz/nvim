@@ -124,6 +124,7 @@ return {
 			},
 		},
 		opts = {
+			server = { type = "nodejs" },
 			filetypes = {
 				markdown = false,
 			},
