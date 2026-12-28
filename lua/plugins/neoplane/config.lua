@@ -4,22 +4,15 @@ local do_not_replace_types = require("my.parameters").open_files_do_not_replace_
 local notify = require("my.notify")
 local prompt_utils = require("neoplane.helpers.prompt")
 
-local env = {
-	NEOMUX_CTX = [[
-Save deliverables for the user, such as plans, reports, screenshots, and reusable scripts, in `{artifacts}`.
-Save temporary working files, such as logs, scratchpads, and throwaway scripts, in `/tmp`. Retaining evidence does not make it a user-facing deliverable.
-]],
-}
-
-local plain_agent_command = { env = env }
+local plain_agent_command = { env = {} }
 
 local sandboxed_agent_command = {
 	sandbox = "bwrap",
-	env = env,
+	env = {},
 }
 
 local keyed_agent_command = vim.tbl_extend("force", sandboxed_agent_command, {
-	env = vim.tbl_extend("force", env, {
+	env = {
 		EXA_API_KEY = "{pass:exa.ai/juliette.lamarche.xyz@gmail.com}",
 		TAVILY_API_KEY = "{pass:tavily.com/juliette.lamarche.xyz@gmail.com/keys/nvim}",
 		GROQ_API_KEY = "{pass:groq.com/juliette.lamarche.xyz@gmail.com/keys/nvim}",
@@ -32,7 +25,7 @@ local keyed_agent_command = vim.tbl_extend("force", sandboxed_agent_command, {
 		INCEPTION_API_KEY = "{pass:inceptionlabs.ai/prncss-xyz/key}",
 		OLLAMA_API_KEY = "{pass:ollama.com/keys/prncss-xyz}",
 		HF_TOKEN = "{pass:huggingface.co/juliette.lamarche.xyz@gmail.com/nvim}",
-	}),
+	},
 })
 
 local agents = personal({
@@ -77,7 +70,7 @@ local agents = personal({
 }, {
 	{
 		name = "claude",
-		command = { env = env },
+		command = plain_agent_command,
 		alias = {
 			extra = { model = "fable", effort = "medium" },
 			deep = { model = "opus", effort = "low" },

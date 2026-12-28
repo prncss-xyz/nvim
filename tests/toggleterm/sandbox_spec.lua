@@ -74,6 +74,7 @@ T["bwrap sandbox binds project-dependent writable dirs"] = function()
 		return { skills = has_bind("skills/main"), nvim = has_bind("nvim/main") }
 	end
 	assert.same({ skills = true, nvim = true }, binds("foo.nvim"))
+	assert.same({ skills = true, nvim = true }, binds("dotfiles"))
 	assert.same({ skills = true, nvim = false }, binds("foo"))
 	vim.fn.delete(projects, "rf")
 end

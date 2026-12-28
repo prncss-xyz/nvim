@@ -46,7 +46,7 @@ local function project_dirs(cwd, projects)
 	local dirs = { vim.fs.joinpath(projects, "skills/main") }
 	local relative = vim.fs.relpath(projects, cwd)
 	local project = relative and vim.split(relative, "/")[1]
-	if project and vim.endswith(project, ".nvim") then
+	if project and (project == "dotfiles" or vim.endswith(project, ".nvim")) then
 		table.insert(dirs, vim.fs.joinpath(projects, "nvim/main"))
 	end
 	return dirs

@@ -1,0 +1,135 @@
+{
+  "runId": "1cab5f35",
+  "agent": "scout",
+  "task": "Analyze failures in tests/my/git_spec.lua against lua/my/git.lua or related code. Assume implementation behavior is correct unless clear bug. Recommend exact test updates only; do not edit.\n\n---\n**Output:**\nWrite your findings to exactly this path: /tmp/git-test-analysis.md\nThis path is authoritative for this run.\nIgnore any other output filename or output path mentioned elsewhere, including output destinations in the base agent prompt, system prompt, or task instructions.",
+  "exitCode": 0,
+  "usage": {
+    "input": 36027,
+    "output": 37132,
+    "cacheRead": 602368,
+    "cacheWrite": 0,
+    "cost": 0.0171273704,
+    "turns": 21
+  },
+  "model": "opencode-go/deepseek-v4-flash:high",
+  "attemptedModels": [
+    "opencode-go/deepseek-v4-flash:high"
+  ],
+  "modelAttempts": [
+    {
+      "model": "opencode-go/deepseek-v4-flash:high",
+      "success": true,
+      "exitCode": 0,
+      "usage": {
+        "input": 36027,
+        "output": 37132,
+        "cacheRead": 602368,
+        "cacheWrite": 0,
+        "cost": 0.0171273704,
+        "turns": 21
+      }
+    }
+  ],
+  "durationMs": 503109,
+  "toolCount": 31,
+  "acceptance": {
+    "status": "attested",
+    "explicit": false,
+    "effectiveAcceptance": {
+      "level": "attested",
+      "explicit": false,
+      "inferredReason": [
+        "read-only/reviewer-style agent"
+      ],
+      "criteria": [
+        {
+          "id": "criterion-1",
+          "must": "Return concrete findings with file paths and severity when applicable",
+          "evidence": [
+            "review-findings",
+            "residual-risks"
+          ],
+          "severity": "required"
+        }
+      ],
+      "evidence": [
+        "review-findings",
+        "residual-risks"
+      ],
+      "verify": [],
+      "stopRules": []
+    },
+    "inferredReason": [
+      "read-only/reviewer-style agent"
+    ],
+    "criteria": [
+      {
+        "id": "criterion-1",
+        "must": "Return concrete findings with file paths and severity when applicable",
+        "evidence": [
+          "review-findings",
+          "residual-risks"
+        ],
+        "severity": "required"
+      }
+    ],
+    "runtimeChecks": [],
+    "verifyRuns": [],
+    "childReport": {
+      "criteriaSatisfied": [
+        {
+          "id": "criterion-1",
+          "status": "satisfied",
+          "evidence": "Concrete findings with file paths, line ranges, and severity in /tmp/git-test-analysis.md: root cause = commit b9e9a17 rewrite of lua/my/git.lua -> lua/plugins/toggleterm/terms/git.lua (artifact linking removed; add_worktree now async vim.system with -C <repo_root> and fetch-first; --git-common-dir discovery never existed). Baseline run: 9/11 specs fail (per-case table with exact failing assertion lines 103-296). High-severity: harness still mocks vim.fn.system/fs_lstat/fs_symlink and expects sync artifact setup; medium: dead git-common-dir keys and obsolete artifact-failure case. Recommended exact updates validated: /tmp/proposed_git_spec.lua passes 10/10."
+        }
+      ],
+      "changedFiles": [],
+      "testsAddedOrUpdated": [],
+      "commandsRun": [
+        {
+          "command": "cd /home/prncss/projects/nvim/main && timeout 120 ./scripts/test tests/my/git_spec.lua",
+          "result": "failed",
+          "summary": "Baseline: 9 FAIL, 2 pass; failures at spec lines 103, 122, 137, 155, 212, 230, 248, 261, 294"
+        },
+        {
+          "command": "cd /home/prncss/projects/nvim/main && timeout 120 ./scripts/test /tmp/proposed_git_spec.lua",
+          "result": "passed",
+          "summary": "Validated recommended replacement spec: 10/10 cases pass (9 rewritten + 1 replaced, 1 obsolete case dropped)"
+        },
+        {
+          "command": "git log --follow -- tests/my/git_spec.lua; git log --follow -- lua/plugins/toggleterm/terms/git.lua; git show b9e9a17 --stat",
+          "result": "passed",
+          "summary": "Confirmed module move/rewrite at b9e9a17 (lua/my -> lua/plugins/toggleterm/terms/git.lua, +82/-99) and that only the require path changed in the spec (4-line diff)"
+        },
+        {
+          "command": "git status --short; git diff HEAD -- lua/plugins/toggleterm/terms/git.lua",
+          "result": "passed",
+          "summary": "No uncommitted changes touch the git module; unrelated dirty files (toggleterm config/init, prompt_utils, helpers/) do not affect findings"
+        }
+      ],
+      "validationOutput": [
+        "Baseline: 9 FAIL / 2 pass in tests/my/git_spec.lua (run 1)",
+        "Proposed spec at /tmp/proposed_git_spec.lua: 10/10 pass (run 2)",
+        "Root cause isolated to commit b9e9a17 via git history inspection"
+      ],
+      "residualRisks": [
+        "vim.schedule = immediate-exec override is a global child monkey-patch; validated for this call path only (precedent: tests/toggleterm/prompts_spec.lua)",
+        "vim.system mock assumes 3-arg call signature; a future signature change would misassign args (partially guarded by #result.system count assertions)",
+        "Async real-git behavior of add_worktree is not covered by the mocked chain; unit tests verify command order/shape only"
+      ],
+      "noStagedFiles": true,
+      "diffSummary": "No repository diff made (analysis-only scout task); deliverable written to /tmp/git-test-analysis.md",
+      "reviewFindings": [
+        "high: tests/my/git_spec.lua harness (lines 4-88) mocks vim.fn.system/fs_lstat/fs_symlink against a sync artifact-linking implementation that no longer exists; must mock vim.system and run vim.schedule_wrap callbacks inline",
+        "high: 7 of 9 failures are direct consequences of removed artifact mkdir/symlink behavior (lines 103, 107, 122, 137, 155, 230, 247, 294)",
+        "high: worktree-create cases (lines 141-296) never complete the async vim.system chain, so result.success is nil and command assertions mismatch the new -C/fetch command shape",
+        "medium: cases at lines 216 and 280 mock git --git-common-dir commands that the implementation has never issued; delete the latter, rewrite the former",
+        "low: obsolete case at line 251 (artifact setup failures) should be replaced by a worktree-add-failure ERROR notify case (lua/plugins/toggleterm/terms/git.lua:24-26)",
+        "no bugs found in lua/plugins/toggleterm/terms/git.lua; implementation behavior treated as correct per task"
+      ],
+      "manualNotes": "Complete validated replacement spec exists at /tmp/proposed_git_spec.lua (passes 10/10 with scripts/test). It is intentionally outside the repo (sandbox write limit); copy its contents into tests/my/git_spec.lua to apply. Optional: relocate spec to tests/toggleterm/git_spec.lua to match the module's current home."
+    }
+  },
+  "transcriptPath": "/home/prncss/projects/nvim/main/.pi-subagents/artifacts/1cab5f35_scout_0_transcript.jsonl",
+  "timestamp": 1789438708171
+}

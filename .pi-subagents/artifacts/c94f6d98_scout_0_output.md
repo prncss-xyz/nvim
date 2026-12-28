@@ -1,0 +1,4 @@
+Subagent exceeded turn budget after 6 assistant turns (soft limit 3 + grace 1).
+
+Partial output before turn-budget abort:
+Findings written to `/home/prncss/projects/nvim/main/.pi-subagents/artifacts/outputs/c94f6d98/context.md` (10 bullets + Start Here). Summary: working tree is clean; `my.git` exposes `clone_github()`, `create_worktree(branch, on_success)`, `create_worktree_from_input(cb)` and shells out synchronously via `gh`; `plugins.toggleterm.terms` exposes `run/focus/toggle/toggle_panel/raise_panel/prepare/send_str/read/browse/restart/on_dir` over a history+pub/sub pipeline with `prepare` as a sentinel. Notable risk: `lua/my/diff.lua:30` calls `.focus_term(...)` which does not exist on the module (only `focus`).

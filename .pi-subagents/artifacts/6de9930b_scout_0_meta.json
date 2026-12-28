@@ -1,0 +1,89 @@
+{
+  "runId": "6de9930b",
+  "agent": "scout",
+  "task": "You are a delegated subagent running from a fork of the parent session. Treat the inherited conversation as reference-only context, not a live thread to continue. Do not continue or answer prior messages as if they are waiting for a reply. Your sole job is to execute the task below and return a focused result for that task using your tools.\n\nTask:\nNow inspect the exact implementations of lua/plugins/toggleterm/terms/init.lua, get_commands.lua, create_term.lua, ensure_dir.lua, and relevant tests. Given the decided contract: add terms.spawn(options table with required cmd and dir), always fresh, reject missing/invalid cwd, tracked normally, used by a future git worktree+Pi launcher. Determine the smallest consistent implementation design, return/value conventions, how to guarantee unique identity, whether create_term currently registers history and opens/focuses, precise invalid-dir behavior today, and concrete tests/files likely needed. Also inspect docs/agents/issue-tracker.md to advise the exact planning artifact path/template. Do not modify files. Return concise facts and only remaining product decisions.\n\n---\n**Output:**\nWrite your findings to exactly this path: /home/prncss/projects/nvim/main/.pi-subagents/artifacts/outputs/6de9930b/context.md\nThis path is authoritative for this run.\nIgnore any other output filename or output path mentioned elsewhere, including output destinations in the base agent prompt, system prompt, or task instructions.",
+  "exitCode": 1,
+  "usage": {
+    "input": 32392,
+    "output": 1500,
+    "cacheRead": 22656,
+    "cacheWrite": 0,
+    "cost": 0.0050183168,
+    "turns": 4
+  },
+  "model": "opencode-go/deepseek-v4-flash:high",
+  "attemptedModels": [
+    "opencode-go/deepseek-v4-flash:high"
+  ],
+  "modelAttempts": [
+    {
+      "model": "opencode-go/deepseek-v4-flash:high",
+      "success": false,
+      "exitCode": 1,
+      "error": "Subagent timed out after 120000ms.",
+      "usage": {
+        "input": 32392,
+        "output": 1500,
+        "cacheRead": 22656,
+        "cacheWrite": 0,
+        "cost": 0.0050183168,
+        "turns": 4
+      }
+    }
+  ],
+  "durationMs": 120056,
+  "toolCount": 14,
+  "error": "Subagent timed out after 120000ms.",
+  "acceptance": {
+    "status": "rejected",
+    "explicit": true,
+    "effectiveAcceptance": {
+      "level": "attested",
+      "explicit": true,
+      "inferredReason": [
+        "read-only/reviewer-style agent"
+      ],
+      "criteria": [
+        {
+          "id": "criterion-1",
+          "must": "Return concrete findings with file paths and severity when applicable",
+          "evidence": [
+            "review-findings",
+            "residual-risks"
+          ],
+          "severity": "required"
+        }
+      ],
+      "evidence": [
+        "review-findings",
+        "residual-risks"
+      ],
+      "verify": [],
+      "stopRules": []
+    },
+    "inferredReason": [
+      "read-only/reviewer-style agent"
+    ],
+    "criteria": [
+      {
+        "id": "criterion-1",
+        "must": "Return concrete findings with file paths and severity when applicable",
+        "evidence": [
+          "review-findings",
+          "residual-risks"
+        ],
+        "severity": "required"
+      }
+    ],
+    "runtimeChecks": [
+      {
+        "id": "timeout",
+        "status": "failed",
+        "message": "Acceptance was not evaluated because the subagent timed out."
+      }
+    ],
+    "verifyRuns": []
+  },
+  "transcriptPath": "/home/prncss/projects/nvim/main/.pi-subagents/artifacts/6de9930b_scout_0_transcript.jsonl",
+  "timestamp": 1787709863801
+}

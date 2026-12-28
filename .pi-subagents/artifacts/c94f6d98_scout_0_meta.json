@@ -1,0 +1,89 @@
+{
+  "runId": "c94f6d98",
+  "agent": "scout",
+  "task": "Quick read-only inspection only (no broad search): read lua/my/git.lua and lua/plugins/toggleterm/terms/init.lua; locate directly adjacent tests or imports using grep; run git status --short. Return within 10 concise bullets, including exact existing function signatures and 2-4 genuine implementation decisions for the user. Do not write files.\n\n---\n**Output:**\nWrite your findings to exactly this path: /home/prncss/projects/nvim/main/.pi-subagents/artifacts/outputs/c94f6d98/context.md\nThis path is authoritative for this run.\nIgnore any other output filename or output path mentioned elsewhere, including output destinations in the base agent prompt, system prompt, or task instructions.",
+  "exitCode": 1,
+  "usage": {
+    "input": 12066,
+    "output": 6840,
+    "cacheRead": 55296,
+    "cacheWrite": 0,
+    "cost": 0.0037592688,
+    "turns": 6
+  },
+  "model": "opencode-go/deepseek-v4-flash:high",
+  "attemptedModels": [
+    "opencode-go/deepseek-v4-flash:high"
+  ],
+  "modelAttempts": [
+    {
+      "model": "opencode-go/deepseek-v4-flash:high",
+      "success": false,
+      "exitCode": 1,
+      "error": "Subagent exceeded turn budget after 6 assistant turns (soft limit 3 + grace 1).",
+      "usage": {
+        "input": 12066,
+        "output": 6840,
+        "cacheRead": 55296,
+        "cacheWrite": 0,
+        "cost": 0.0037592688,
+        "turns": 6
+      }
+    }
+  ],
+  "durationMs": 40617,
+  "toolCount": 13,
+  "error": "Subagent exceeded turn budget after 6 assistant turns (soft limit 3 + grace 1).",
+  "acceptance": {
+    "status": "rejected",
+    "explicit": true,
+    "effectiveAcceptance": {
+      "level": "attested",
+      "explicit": true,
+      "inferredReason": [
+        "read-only/reviewer-style agent"
+      ],
+      "criteria": [
+        {
+          "id": "criterion-1",
+          "must": "Return concrete findings with file paths and severity when applicable",
+          "evidence": [
+            "review-findings",
+            "residual-risks"
+          ],
+          "severity": "required"
+        }
+      ],
+      "evidence": [
+        "review-findings",
+        "residual-risks"
+      ],
+      "verify": [],
+      "stopRules": []
+    },
+    "inferredReason": [
+      "read-only/reviewer-style agent"
+    ],
+    "criteria": [
+      {
+        "id": "criterion-1",
+        "must": "Return concrete findings with file paths and severity when applicable",
+        "evidence": [
+          "review-findings",
+          "residual-risks"
+        ],
+        "severity": "required"
+      }
+    ],
+    "runtimeChecks": [
+      {
+        "id": "turn-budget",
+        "status": "failed",
+        "message": "Acceptance was not evaluated because the subagent exceeded its turn budget."
+      }
+    ],
+    "verifyRuns": []
+  },
+  "transcriptPath": "/home/prncss/projects/nvim/main/.pi-subagents/artifacts/c94f6d98_scout_0_transcript.jsonl",
+  "timestamp": 1787707889127
+}

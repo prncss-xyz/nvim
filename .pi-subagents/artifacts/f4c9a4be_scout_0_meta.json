@@ -1,0 +1,98 @@
+{
+  "runId": "f4c9a4be",
+  "agent": "scout",
+  "task": "You are a delegated subagent running from a fork of the parent session. Treat the inherited conversation as reference-only context, not a live thread to continue. Do not continue or answer prior messages as if they are waiting for a reply. Your sole job is to execute the task below and return a focused result for that task using your tools.\n\nTask:\nInspect /home/prncss/projects/nvim/main for the requested change. Focus on lua/my/git.lua, lua/plugins/toggleterm/terms/init.lua, related tests/patterns, issue-tracker/domain docs if relevant, and git status. Return concise findings: current APIs, likely integration points, constraints, test commands, and remaining user decisions needed for implementation confidence. Do not modify files.\n\n---\n**Output:**\nWrite your findings to exactly this path: /home/prncss/projects/nvim/main/.pi-subagents/artifacts/outputs/f4c9a4be/context.md\nThis path is authoritative for this run.\nIgnore any other output filename or output path mentioned elsewhere, including output destinations in the base agent prompt, system prompt, or task instructions.",
+  "exitCode": 1,
+  "usage": {
+    "input": 15983,
+    "output": 10267,
+    "cacheRead": 148736,
+    "cacheWrite": 0,
+    "cost": 0.0055288408,
+    "turns": 12
+  },
+  "model": "opencode-go/deepseek-v4-flash:high",
+  "attemptedModels": [
+    "opencode-go/deepseek-v4-flash:high"
+  ],
+  "modelAttempts": [
+    {
+      "model": "opencode-go/deepseek-v4-flash:high",
+      "success": false,
+      "exitCode": 1,
+      "error": "Subagent timed out after 120000ms.",
+      "usage": {
+        "input": 15983,
+        "output": 10267,
+        "cacheRead": 148736,
+        "cacheWrite": 0,
+        "cost": 0.0055288408,
+        "turns": 12
+      }
+    }
+  ],
+  "durationMs": 120020,
+  "toolCount": 25,
+  "error": "Subagent timed out after 120000ms.",
+  "acceptance": {
+    "status": "rejected",
+    "explicit": true,
+    "effectiveAcceptance": {
+      "level": "checked",
+      "explicit": true,
+      "inferredReason": [
+        "read-only/reviewer-style agent"
+      ],
+      "criteria": [
+        {
+          "id": "criterion-1",
+          "must": "Return concrete findings with file paths and severity when applicable",
+          "evidence": [
+            "changed-files",
+            "tests-added",
+            "commands-run",
+            "residual-risks",
+            "no-staged-files"
+          ],
+          "severity": "required"
+        }
+      ],
+      "evidence": [
+        "changed-files",
+        "tests-added",
+        "commands-run",
+        "residual-risks",
+        "no-staged-files"
+      ],
+      "verify": [],
+      "stopRules": []
+    },
+    "inferredReason": [
+      "read-only/reviewer-style agent"
+    ],
+    "criteria": [
+      {
+        "id": "criterion-1",
+        "must": "Return concrete findings with file paths and severity when applicable",
+        "evidence": [
+          "changed-files",
+          "tests-added",
+          "commands-run",
+          "residual-risks",
+          "no-staged-files"
+        ],
+        "severity": "required"
+      }
+    ],
+    "runtimeChecks": [
+      {
+        "id": "timeout",
+        "status": "failed",
+        "message": "Acceptance was not evaluated because the subagent timed out."
+      }
+    ],
+    "verifyRuns": []
+  },
+  "transcriptPath": "/home/prncss/projects/nvim/main/.pi-subagents/artifacts/f4c9a4be_scout_0_transcript.jsonl",
+  "timestamp": 1787707844214
+}

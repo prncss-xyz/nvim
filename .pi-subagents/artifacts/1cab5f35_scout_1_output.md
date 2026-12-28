@@ -1,0 +1,1 @@
+All task_panel failures share the same root cause at `task_panel.lua:15` (`default_root`). Let me check the exact line numbers and the nvim builtin `vim.fs.relpath` behavior:
