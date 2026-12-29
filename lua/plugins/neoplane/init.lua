@@ -431,9 +431,9 @@ return {
 			{
 				"my",
 				function()
-					require("neoplane.terms").focus({ key = "ddgr" })
+          -- TODO:
 				end,
-				desc = "ddgr",
+				desc = "Approve Step Source",
 			},
 			{
 				"mupu",

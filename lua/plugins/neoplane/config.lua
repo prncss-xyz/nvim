@@ -28,7 +28,7 @@ local keyed_agent_command = vim.tbl_extend("force", sandboxed_agent_command, {
 	},
 })
 
-local agents = personal({
+local agents = {
 	{
 		name = "claude",
 		command = sandboxed_agent_command,
@@ -42,9 +42,9 @@ local agents = personal({
 		name = "codex",
 		command = sandboxed_agent_command,
 		alias = {
-			extra = { model = "gpt-6-astra", effort = "high" },
-			deep = { model = "gpt-6.1-sol", effort = "low" },
-			medium = { model = "gpt-6.1-terra", effort = "low" },
+			extra = { model = "gpt-6.3-astra", effort = "high" },
+			deep = { model = "gpt-6.3-astra", effort = "low" },
+			medium = { model = "gpt-6.2-sol", effort = "low" },
 			fast = { model = "gpt-6-luna", effort = "low" },
 		},
 	},
@@ -52,9 +52,10 @@ local agents = personal({
 		name = "pi",
 		command = keyed_agent_command,
 		alias = {
-			deep = { provider = "openai-codex", model = "gpt-6.1-sol", effort = "low" },
-			medium = { provider = "openai-codex", model = "gpt-6.1-terra", effort = "low" },
-			fast = { provider = "openai-codex", model = "gpt-6-luna", effort = "low" },
+			extra = { model = "gpt-6.3-astra", effort = "high" },
+			deep = { model = "gpt-6.3-astra", effort = "low" },
+			medium = { model = "gpt-6.2-sol", effort = "low" },
+			fast = { model = "gpt-6-luna", effort = "low" },
 		},
 	},
 	{ name = "agy", command = plain_agent_command },
@@ -62,33 +63,13 @@ local agents = personal({
 		name = "fx",
 		command = keyed_agent_command,
 		alias = {
-			deep = { provider = "openai-codex", model = "gpt-6.1-sol", effort = "low" },
-			medium = { provider = "openai-codex", model = "gpt-6.1-terra", effort = "low" },
-			fast = { provider = "openai-codex", model = "gpt-6-luna", effort = "low" },
-		},
-	},
-}, {
-	{
-		name = "claude",
-		command = plain_agent_command,
-		alias = {
-			extra = { model = "fable", effort = "medium" },
-			deep = { model = "opus", effort = "low" },
-			medium = { model = "sonnet", effort = "low" },
-			fast = { model = "haiku", effort = "low" },
-		},
-	},
-	{
-		name = "codex",
-		command = plain_agent_command,
-		alias = {
-			extra = { model = "gpt-6-astra", effort = "high" },
-			deep = { model = "gpt-6.1-sol", effort = "low" },
-			medium = { model = "gpt-6.1-terra", effort = "low" },
+			extra = { model = "gpt-6.3-astra", effort = "high" },
+			deep = { model = "gpt-6.3-astra", effort = "low" },
+			medium = { model = "gpt-6.2-sol", effort = "low" },
 			fast = { model = "gpt-6-luna", effort = "low" },
 		},
 	},
-})
+}
 
 for _, agent in ipairs(agents) do
 	agent.command = vim.tbl_extend("force", agent.command, {
