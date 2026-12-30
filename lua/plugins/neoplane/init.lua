@@ -431,7 +431,7 @@ return {
 			{
 				"my",
 				function()
-          -- TODO:
+					require("neoplane.helpers.frontmatter").toggle_step_approval()
 				end,
 				desc = "Approve Step Source",
 			},

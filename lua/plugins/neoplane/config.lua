@@ -39,16 +39,6 @@ local agents = {
 		},
 	},
 	{
-		name = "codex",
-		command = sandboxed_agent_command,
-		alias = {
-			extra = { model = "gpt-6.3-astra", effort = "high" },
-			deep = { model = "gpt-6.3-astra", effort = "low" },
-			medium = { model = "gpt-6.2-sol", effort = "low" },
-			fast = { model = "gpt-6-luna", effort = "low" },
-		},
-	},
-	{
 		name = "pi",
 		command = keyed_agent_command,
 		alias = {
@@ -76,10 +66,6 @@ for _, agent in ipairs(agents) do
 		env = vim.tbl_extend("force", agent.command.env, { AI_AGENT = agent.name }),
 	})
 end
-
-local agent_variants = vim.tbl_map(function(agent)
-	return agent.name
-end, agents)
 
 return {
 	agents = agents,
@@ -203,10 +189,8 @@ return {
 			source = "task.md",
 			target = { "plan.md", "merged.txt" },
 			status = { "planify" },
-			variants = agent_variants,
 			command = {
 				tag = "agent",
-				agent = "{variant}",
 				title = "{name}",
 				skill = "plannify",
 				prompt = "@{source}",
@@ -215,10 +199,8 @@ return {
 		{
 			name = "decompose",
 			source = { "task.md", "plan.md" },
-			variants = agent_variants,
 			command = {
 				tag = "agent",
-				agent = "{variant}",
 				title = "{name}",
 				skill = "{step}",
 				prompt = "@{source}",
@@ -229,7 +211,6 @@ return {
 			source = { "task.md", "plan.md" },
 			target = { "api-contract.md", "walkthrough.md", "merged.txt" },
 			fork = "fork",
-			variants = agent_variants,
 			command = {
 				tag = "agent",
 				title = "{name}",
@@ -300,10 +281,8 @@ return {
 			target = { "implementation.md", "merged.txt", "cancellation.md" },
 			fork = "fork",
 			status = { "ready" },
-			variants = agent_variants,
 			command = {
 				tag = "agent",
-				agent = "{variant}",
 				title = "{name}",
 				skill = "{step}",
 				prompt = "@{source}",
