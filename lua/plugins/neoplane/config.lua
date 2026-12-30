@@ -188,7 +188,6 @@ return {
 			name = "plan",
 			source = "task.md",
 			target = { "plan.md", "merged.txt" },
-			status = { "planify" },
 			command = {
 				tag = "agent",
 				title = "{name}",
