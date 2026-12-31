@@ -26,7 +26,7 @@ M.dirs = {
 	projects = projects,
 	notes = notes,
 	dotfiles = projects .. "/dotfiles",
-	artifacts = projects .. "/dev/artifacts",
+	artifacts = projects .. "/artifacts/main",
 }
 
 M.ai_config = {
