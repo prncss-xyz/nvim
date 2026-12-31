@@ -297,7 +297,7 @@ return {
 	},
 	tasks = {
 		create_task_skill = "create-task-from-input",
-		default_status = "planify",
+		default_status = "deferred",
 		default_mode = "present",
 		blocking = {
 			status = "blocked",
@@ -309,11 +309,8 @@ return {
 			{ name = "later 2", modes = { "future" } },
 			{ name = "later 1", modes = { "future" } },
 			{ name = "later 0", modes = { "future" } },
-			{ name = "explore", modes = { "future" } },
 			{ name = "inbox", modes = { "present" } },
 			{ name = "deferred", modes = { "present" } },
-			{ name = "planify", modes = { "present" } },
-			{ name = "approve", files = { "plan.md" }, modes = { "present" } },
 			{ name = "todo", modes = { "present" } },
 			{ name = "ready", modes = { "present" } },
 			{ name = "active", modes = { "present" } },
