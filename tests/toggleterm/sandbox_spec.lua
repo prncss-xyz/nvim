@@ -79,4 +79,27 @@ T["bwrap sandbox binds project-dependent writable dirs"] = function()
 	vim.fn.delete(projects, "rf")
 end
 
+T["bwrap sandbox lets agents receive Plannotator Inbox replies"] = function()
+	local root = vim.fn.tempname()
+	vim.fn.mkdir(root, "p")
+	local cmd = require("neoplane.middlewares.sandbox")({
+		sandbox = "bwrap",
+		cwd = root,
+		artifacts_dir = root,
+		projects_dir = root,
+		cmd = { "true" },
+	}).cmd
+	local bound = {}
+	for i = 1, #cmd - 2 do
+		if cmd[i] == "--bind" and cmd[i + 1] == cmd[i + 2] then bound[cmd[i + 1]] = true end
+	end
+	local data = vim.fs.abspath("~/.plannotator")
+	assert(bound[data .. "/claude-code-mod"])
+	assert(bound[data .. "/inbox/claims"])
+	assert(bound[data .. "/inbox/leases"])
+	assert(not bound[data])
+	assert(not bound[data .. "/inbox"])
+	vim.fn.delete(root, "rf")
+end
+
 return T

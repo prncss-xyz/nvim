@@ -157,7 +157,10 @@ return {
 			{
 				ai_insert.toggle,
 				function()
-					require("neoplane.terms").toggle_or_default()
+					-- require("neoplane.terms").toggle_or_default()
+					require("neoplane.terms").toggle({
+						cwd = require("neoplane.terms.get_query_fn").any,
+					})
 				end,
 				desc = "Toggle Last Terminal",
 				mode = { "n", "x", "i", "t" },

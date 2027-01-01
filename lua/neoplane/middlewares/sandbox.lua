@@ -6,6 +6,9 @@ local writable_dirs = {
 	vim.fs.joinpath(vim.env.BUN_INSTALL or "~/.bun", "install"),
 	vim.env.UV_CACHE_DIR or vim.fs.joinpath(vim.env.XDG_CACHE_HOME or "~/.cache", "uv"),
 	vim.env.UV_TOOL_DIR or vim.fs.joinpath(vim.env.XDG_DATA_HOME or "~/.local/share", "uv/tools"),
+	"~/.plannotator/claude-code-mod",
+	"~/.plannotator/inbox/claims",
+	"~/.plannotator/inbox/leases",
 }
 
 local hidden_dirs = {

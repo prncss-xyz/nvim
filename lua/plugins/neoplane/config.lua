@@ -79,7 +79,7 @@ return {
 		artifacts = dirs.artifacts,
 	},
 	min_runtime = 10000,
-	max_parallel_flows = 4,
+	max_parallel_flows = 1,
 	open_files_do_not_replace_types = do_not_replace_types,
 	detect_urls = true,
 	browser = vim.ui.open,
@@ -353,13 +353,17 @@ return {
 	on_working_change = function(working)
 		require("neoplane.helpers.inhibit_sleep").set(working)
 	end,
+	on_lock = function()
+		require("neoplane.terms").prepare({ key = "plannotator", cwd = vim.env.HOME }, { ignore_count = true })
+	end,
 	middlewares = {
 		"agents",
 		"pass",
 		"sandbox",
 	},
-	default_command = agents[1].name,
+	default_command = "agent",
 	commands = {
+		agent = { type = "agent" },
 		yazi = {
 			cmd = "yazi",
 			exit_policy = "keep_on_error",
@@ -376,15 +380,16 @@ return {
 		["run current"] = function()
 			return { cwd = vim.fn.expand("%:p:h") }
 		end,
-		shell = {
-			exit_policy = "keep_on_error",
+		shell = { exit_policy = "keep_on_error" },
+		plannotator = {
+			cmd = { "plannotator", "inbox" },
+			cwd = vim.env.HOME,
 		},
 		["home shell"] = {
 			cwd = vim.env.HOME,
 			exit_policy = "keep_on_error",
 		},
 		["projects agent"] = {
-			agent = agents[1].name,
 			tag = "agent",
 			cwd = dirs.projects,
 		},
