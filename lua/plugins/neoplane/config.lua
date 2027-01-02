@@ -185,17 +185,6 @@ return {
 			},
 		},
 		{
-			name = "plan",
-			source = "task.md",
-			target = { "plan.md", "merged.txt" },
-			command = {
-				tag = "agent",
-				title = "{name}",
-				skill = "plannify",
-				prompt = "@{source}",
-			},
-		},
-		{
 			name = "decompose",
 			source = { "task.md", "plan.md" },
 			command = {
@@ -274,6 +263,17 @@ return {
 		},
 	},
 	steps = {
+		{
+			name = "plan",
+			source = "task.md",
+			target = { "plan.md", "merged.txt" },
+			command = {
+				tag = "agent",
+				title = "{name}",
+				skill = "plannify",
+				prompt = "@{source}",
+			},
+		},
 		{
 			name = "implementation",
 			source = "plan.md",
